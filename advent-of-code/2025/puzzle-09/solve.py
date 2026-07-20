@@ -67,33 +67,51 @@ def cuts(pi, pj, pts):
 def is_inside(p, pts):
     return count_cross(p, pts) % 2 == 1
 
+def orientation(p, q, r):
+    " < 0, r to the left or (p, q). > 0, to the right, 0 collinear."
+    return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+def direction(p, q):
+    if p[0] == q[0]: # vertical
+        return 'u' if p[1] < q[1] else 'd'
+    else: # horizontal
+        return 'r' if p[0] < q[0] else 'l'
+
+
 def solve_hard():
     '''
     O(n^3)
     '''
     pts = read_input()
     L = 0
-    for i in range(len(pts)):
-        pi = pts[i]
-        for j in range(i + 1, len(pts)):
-            pj = pts[j]
-            A = area(pi, pj)
+    n = len(pts)
+    skip = 0
+    for i in range(n):
+        p = pts[i]
+        pn = pts[(i + 1) % n]
+        pp = pts[(i - 1 + n) % n]
+
+        for j in range(i + 1, n):
+            r = pts[j]
+
+            A = area(p, r)
             if A <= L:
                 # prune to avoid O(n)
                 continue
 
-            # 1. no other edge must 'cut' the rectangle
-            if cuts(pi, pj, pts):
+            if orientation(p, pn, r) < 0 and orientation(p, pp, r) > 0:
+                skip += 1
                 continue
 
-            # 2. the center of rectangle must lie inside
-            #    the polygon
 
-            # shift by (0.1, 0.1) to avoid corner cases
-            mid = ((pi[0] + pj[0])/2 + 0.1, (pi[1] + pj[1])/2 + 0.1)
-            if is_inside(mid, pts):
-                L = A
+            # 1. no other edge must 'cut' the rectangle
+            if cuts(p, r, pts):
+                continue
 
+            L = A
+
+
+    print('skipped', skip)
     return L
 
 
