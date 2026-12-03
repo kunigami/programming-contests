@@ -30,9 +30,13 @@ impl Input {
         self.args.hard
     }
 
-    pub fn read_list(&self) -> Result<Vec<i32>> {
+    fn read_file(&self) -> Result<BufReader<File>> {
         let file = File::open(&self.args.file)?;
-        let reader = BufReader::new(file);
+        Ok(BufReader::new(file))
+    }
+
+    pub fn read_list(&self) -> Result<Vec<i32>> {
+        let reader = self.read_file()?;
 
         let mut v = vec![];
         for line in reader.lines() {
@@ -40,5 +44,12 @@ impl Input {
             v.push(line.trim().parse::<i32>()?);
         }
         return Ok(v);
+    }
+
+    pub fn read_line(&self) -> Result<String> {
+        let mut reader = self.read_file()?;
+        let mut line = String::new();
+        reader.read_line(&mut line)?;
+        return Ok(line.trim().to_owned());
     }
 }
