@@ -1,22 +1,10 @@
 use aoc::*;
 use anyhow::{Result};
 
-fn collect_indices(mat: &Matrix<char>) -> Vec<(usize, usize)> {
-    let mut indices = vec![];
-    for i in 0..mat.nrows() {
-        for j in 0..mat.ncols() {
-            if mat[i][j] == '#' {
-                indices.push((i, j));
-            }
-        }
-    }
-    return indices;
-}
-
 fn solve(mat: &Matrix<char>) -> i64 {
     let L = std::cmp::min(mat.nrows(), mat.ncols());
     let mut cnt = 0;
-    for &(i, j) in collect_indices(mat).iter() {                            
+    for (i, j) in mat.indices().filter(|&idx| *mat.at(idx) == '#') {                            
         for k in 1..L {
             let is_all = vec![(i + k, j + k), (i, j + k), (i + k, j)]
                 .into_iter()
@@ -30,7 +18,9 @@ fn solve(mat: &Matrix<char>) -> i64 {
 }
 
 fn solve_hard(mat: &Matrix<char>) -> i64 {
-    let indices = collect_indices(mat);
+    let indices: Vec<_> = mat
+        .indices()
+        .filter(|&idx| *mat.at(idx) == '#').collect();
     let mut cnt = 0;
 
     for &(i, j) in indices.iter() {

@@ -1,3 +1,4 @@
+#![feature(gen_blocks)]
 
 use clap::Parser;
 use std::fs::File;
@@ -95,11 +96,26 @@ impl<T> Matrix<T> {
         i >= 0 && j >= 0 && i < self.nrows() as i32 && j < self.ncols() as i32
     }
 
+    pub fn at(&self, idx: (usize, usize)) -> &T {
+        &self.data[idx.0][idx.1]
+    }
+
+
     pub fn get(&self, i: i32, j: i32) -> Option<&T> {
         if self.in_range(i, j) {
             return Some(&self.data[i as usize][j as usize]);
         }
         None
+    }
+
+    pub fn indices<'a>(&'a self) -> impl Iterator<Item = (usize, usize)> + 'a {
+        gen move {
+            for i in 0..self.nrows() {
+                for j in 0..self.ncols() {
+                    yield (i, j);
+                }
+            }
+        }
     }
 }
 
