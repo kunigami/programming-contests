@@ -15,3 +15,9 @@ Hard mode:
 ```
 cargo +nightly run --bin p<xx> -- --file resources/<xx>-small|large.txt --hard
 ```
+
+## Testing
+
+```
+cargo +nightly test
+```

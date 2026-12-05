@@ -4,9 +4,9 @@ use clap::Parser;
 use std::fs::File;
 use std::io::BufRead;
 use std::path::PathBuf;
-use anyhow::{Result};
+use anyhow::{Result, anyhow};
 use std::io::BufReader;
-use std::ops::{Index, IndexMut};
+use std::ops::{Index};
 
 pub fn sub<T>(x: usize, y: usize) -> T
 where 
@@ -56,15 +56,17 @@ impl Input {
         return Ok(v);
     }
 
+    pub fn read_lines(&self) -> Result<impl Iterator<Item = Result<String>>> {
+        let reader = self.read_file()?;
+        Ok(reader.lines().map(|line| line.map_err(Into::into)))
+    }
+
     pub fn read_line(&self) -> Result<String> {
-        let mut reader = self.read_file()?;
-        let mut line = String::new();
-        reader.read_line(&mut line)?;
-        return Ok(line.trim().to_owned());
+        self.read_lines()?.next().ok_or_else(|| anyhow!("unexpected EOF"))?
     }
 
     pub fn read_matrix(&self) -> Result<Matrix<char>> {
-        let mut reader = self.read_file()?;
+        let reader = self.read_file()?;
         let mut v = vec![];
         for line in reader.lines() {
             v.push(line?.chars().collect());
@@ -124,5 +126,50 @@ impl<T> Index<usize> for Matrix<T> {
 
     fn index(&self, i: usize) -> &Self::Output {
         &self.data[i]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*; 
+    use anyhow::{Result};
+
+    #[test]
+    fn read_lines() -> Result<()> {
+        let args = Args {
+            file: PathBuf::from("resources/multi-line.txt"),
+            hard: false
+        };
+        let input = Input {
+            args
+        };
+        
+        let mut cnt = 0;
+        let exp = vec![
+            "hello",
+            " world",
+            "foo",
+            "",
+            "bar"
+        ];
+        for line in input.read_lines().unwrap() {
+            let line = line?;
+            assert_eq!(line, exp[cnt]);
+            cnt += 1;
+        } 
+        assert_eq!(cnt, 5);
+        Ok(())
+    }
+
+    #[test]
+    fn read_line() {
+        let args = Args {
+            file: PathBuf::from("resources/multi-line.txt"),
+            hard: false
+        };
+        let input = Input {
+            args
+        };
+        assert_eq!(input.read_line().unwrap(), "hello");
     }
 }

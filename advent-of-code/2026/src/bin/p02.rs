@@ -1,6 +1,5 @@
 use aoc::*;
 use anyhow::{Result};
-use std::collections::HashSet;
 
 fn pos(c: char) -> i32 {
     match c {

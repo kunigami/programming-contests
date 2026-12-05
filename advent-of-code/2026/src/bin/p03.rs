@@ -2,10 +2,10 @@ use aoc::*;
 use anyhow::{Result};
 
 fn solve(mat: &Matrix<char>) -> i64 {
-    let L = std::cmp::min(mat.nrows(), mat.ncols());
+    let m = std::cmp::min(mat.nrows(), mat.ncols());
     let mut cnt = 0;
     for (i, j) in mat.indices().filter(|&idx| *mat.at(idx) == '#') {                            
-        for k in 1..L {
+        for k in 1..m {
             let is_all = vec![(i + k, j + k), (i, j + k), (i + k, j)]
                 .into_iter()
                 .all(|(i, j)| mat.get(i as i32, j as i32) == Some(&'#'));
