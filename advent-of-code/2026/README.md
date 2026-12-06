@@ -21,3 +21,9 @@ cargo +nightly run --bin p<xx> -- --file resources/<xx>-small|large.txt --hard
 ```
 cargo +nightly test
 ```
+
+For a specific file:
+
+```
+cargo +nightly test --bin p05
+```
