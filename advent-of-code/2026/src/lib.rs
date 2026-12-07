@@ -173,3 +173,8 @@ mod tests {
         assert_eq!(input.read_line().unwrap(), "hello");
     }
 }
+
+pub fn to_i32(s: &str) -> i32 {
+    s.parse::<i32>().unwrap()
+}
+

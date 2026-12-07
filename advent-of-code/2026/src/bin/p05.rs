@@ -14,10 +14,6 @@ enum Op {
     Bksp,
 }
 
-fn to_i32(s: &str) -> i32 {
-    s.parse::<i32>().unwrap()
-}
-
 fn apply(x: i32, op: &Op) -> i32 {
     match &op {
         Op::App(c) => {
