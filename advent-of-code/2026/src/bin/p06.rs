@@ -136,7 +136,7 @@ fn main()  -> Result<()> {
 
         for &(i1, j1) in &candidates[&1502] {
             for &(i2, j2) in &candidates[&1321] {
-                if (i1 == i2 && j2 - j1 + 1 == side) {
+                if i1 == i2 && j2 - j1 + 1 == side {
                     // Found single match: (20, 26), (20, 66)
                     println!("TL: ({i1}, {j1}), TR: ({i2}, {j2})");
                 }
@@ -184,7 +184,7 @@ mod tests {
 
     #[test]
     fn test_circ() -> Result<()> {
-        let pts = circ((3, 3), 2);  
+        let pts = circ(&(3, 3), 2);  
         let exp = vec![
             (3, 5), (4, 4), (5, 3), (4, 2), (3, 1), (2, 2), (1, 3), (2, 4)
         ];

@@ -129,6 +129,15 @@ impl<T> Index<usize> for Matrix<T> {
     }
 }
 
+pub fn to_i32(s: &str) -> i32 {
+    s.trim().parse::<i32>().unwrap()
+}
+
+pub fn to_i64(s: &str) -> i64 {
+    s.trim().parse::<i64>().unwrap()
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::*; 
@@ -172,9 +181,13 @@ mod tests {
         };
         assert_eq!(input.read_line().unwrap(), "hello");
     }
-}
 
-pub fn to_i32(s: &str) -> i32 {
-    s.parse::<i32>().unwrap()
+    #[test]
+    fn to_i32_test() {
+        assert_eq!(to_i32("0"), 0);
+        assert_eq!(to_i32("10"), 10);
+        assert_eq!(to_i32("+123"), 123);
+        assert_eq!(to_i32("-123"), -123);
+    }
 }
 
