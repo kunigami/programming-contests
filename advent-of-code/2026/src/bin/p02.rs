@@ -37,7 +37,7 @@ fn solve_hard(line: &str) -> Result<i32> {
 }
 
 fn main()  -> Result<()> {
-    let input = Input::new();
+    let mut input = Input::new()?;
     let data = input.read_line()?;    
     let r = if input.is_hard() {
         solve_hard(&data)?

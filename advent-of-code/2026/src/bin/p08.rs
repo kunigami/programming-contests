@@ -16,7 +16,7 @@ fn solven(s: &str, p: i64, len: i64) -> String {
 }
 
 fn main()  -> Result<()> {
-    let input = Input::new();
+    let mut input = Input::new()?;
     let lines = input.read_lines()?.collect::<Result<Vec<_>>>()?;
 
     let seed = lines[0].split_once(':').unwrap().1.trim();

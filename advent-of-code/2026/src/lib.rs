@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use anyhow::{Result, anyhow};
 use std::io::BufReader;
 use std::ops::{Index};
+use std::fmt;
 
 pub fn sub<T>(x: usize, y: usize) -> T
 where 
@@ -26,55 +27,60 @@ struct Args {
 }
 
 pub struct Input {
-    args: Args 
+    is_hard: bool,
+    reader: BufReader<File>
 }
 
 impl Input {
-    pub fn new() -> Self {
-        Self {
-            args: Args::parse(),
-        }
+    pub fn new() -> Result<Self> {
+        let args = Args::parse();
+        Self::from_args(&args)
+    }
+
+    fn from_args(args: &Args) -> Result<Self> {
+        let file = File::open(&args.file)?;
+
+        Ok(Self {
+            is_hard: args.hard,
+            reader: BufReader::new(file)
+        })
     }
 
     pub fn is_hard(&self) -> bool {
-        self.args.hard
+        self.is_hard
     }
 
-    fn read_file(&self) -> Result<BufReader<File>> {
-        let file = File::open(&self.args.file)?;
-        Ok(BufReader::new(file))
-    }
-
-    pub fn read_list(&self) -> Result<Vec<i32>> {
-        let reader = self.read_file()?;
-
+    pub fn read_list(&mut self) -> Result<Vec<i32>> {
         let mut v = vec![];
-        for line in reader.lines() {
+        for line in (&mut self.reader).lines() {
             let line = line?;
             v.push(line.trim().parse::<i32>()?);
         }
         return Ok(v);
     }
 
-    pub fn read_lines(&self) -> Result<impl Iterator<Item = Result<String>>> {
-        let reader = self.read_file()?;
-        Ok(reader.lines().map(|line| line.map_err(Into::into)))
+    pub fn read_lines(&mut self) -> Result<impl Iterator<Item = Result<String>>> {
+        Ok((&mut self.reader).lines().map(|line| line.map_err(Into::into)))
     }
 
-    pub fn read_line(&self) -> Result<String> {
+    pub fn read_line(&mut self) -> Result<String> {
         self.read_lines()?.next().ok_or_else(|| anyhow!("unexpected EOF"))?
     }
 
-    pub fn read_matrix(&self) -> Result<Matrix<char>> {
-        let reader = self.read_file()?;
+    pub fn read_matrix(&mut self) -> Result<Matrix<char>> {
         let mut v = vec![];
-        for line in reader.lines() {
-            v.push(line?.chars().collect());
+        for line in (&mut self.reader).lines() {
+            let line = line?;
+            if line.trim() == "" {
+                break;
+            }
+            v.push(line.chars().collect());
         }
         return Ok(Matrix::new(v));
     }
 }
 
+#[derive(Clone)]
 pub struct Matrix<T> {
     data: Vec<Vec<T>>
 }
@@ -100,6 +106,10 @@ impl<T> Matrix<T> {
 
     pub fn at(&self, idx: (usize, usize)) -> &T {
         &self.data[idx.0][idx.1]
+    }
+
+    pub fn set(&mut self, i: i32, j: i32, v: T) {
+        self.data[i as usize][j as usize] = v;
     }
 
 
@@ -129,6 +139,33 @@ impl<T> Index<usize> for Matrix<T> {
     }
 }
 
+impl<T: fmt::Display> fmt::Debug for Matrix<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let rows: Vec<Vec<String>> = self.data.iter()
+            .map(|row| row.iter().map(ToString::to_string).collect())
+            .collect();
+
+        let width = rows.iter().flatten()
+            .map(|cell| cell.chars().count())
+            .max()
+            .unwrap_or(0);
+
+        for (i, row) in rows.iter().enumerate() {
+            if i > 0 {
+                writeln!(f)?;
+            }
+
+            for (j, cell) in row.iter().enumerate() {
+                if j > 0 {
+                    write!(f, "")?;
+                }
+                write!(f, "{cell:>width$}")?;
+            }
+        }
+        Ok(())
+    }
+}
+
 pub fn to_i32(s: &str) -> i32 {
     s.trim().parse::<i32>().unwrap()
 }
@@ -149,9 +186,7 @@ mod tests {
             file: PathBuf::from("resources/multi-line.txt"),
             hard: false
         };
-        let input = Input {
-            args
-        };
+        let mut input = Input::from_args(&args)?;
         
         let mut cnt = 0;
         let exp = vec![
@@ -171,15 +206,33 @@ mod tests {
     }
 
     #[test]
-    fn read_line() {
+    fn read_line() -> Result<()> {
         let args = Args {
             file: PathBuf::from("resources/multi-line.txt"),
             hard: false
         };
-        let input = Input {
-            args
-        };
+        let mut input = Input::from_args(&args)?;
         assert_eq!(input.read_line().unwrap(), "hello");
+        Ok(())
+    }
+
+    #[test]
+    fn read_matrices() -> Result<()> {
+        let args = Args {
+            file: PathBuf::from("resources/matrix.txt"),
+            hard: false
+        };
+        let mut input = Input::from_args(&args)?;
+        let mat = input.read_matrix()?;
+
+        assert_eq!(mat.nrows(), 4);
+        assert_eq!(mat.ncols(), 3);
+
+        let mat2 = input.read_matrix()?;
+        assert_eq!(mat2.nrows(), 2);
+        assert_eq!(mat2.ncols(), 3);
+
+        Ok(())
     }
 
     #[test]

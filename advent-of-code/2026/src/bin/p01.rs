@@ -27,7 +27,7 @@ fn solve(mut arr: Vec<i32>, is_max: bool) -> Result<i64> {
 }
 
 fn main()  -> Result<()> {
-    let input = Input::new();
+    let mut input = Input::new()?;
     let data = input.read_list()?;
     let r = solve(data, input.is_hard())?;
     println!("{}", r);

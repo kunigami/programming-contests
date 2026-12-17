@@ -84,7 +84,7 @@ fn positions(x: i32, pos: &HashMap<i32, (i32, i32)>, e: &HashMap<i32, Vec<i32>>)
 }
 
 fn main()  -> Result<()> {
-    let input = Input::new();
+    let mut input = Input::new()?;
     let mut e: HashMap<i32, Vec<i32>> = HashMap::new();
 
     for line in input.read_lines()? {

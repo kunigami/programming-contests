@@ -22,7 +22,7 @@ fn solve(s: &str) -> usize {
 }
 
 fn main()  -> Result<()> {
-    let input = Input::new();
+    let mut input = Input::new()?;
     let r = if input.is_hard() {
         let s = input
             .read_lines()?

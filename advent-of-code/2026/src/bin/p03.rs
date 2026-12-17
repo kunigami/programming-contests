@@ -43,7 +43,7 @@ fn solve_hard(mat: &Matrix<char>) -> i64 {
 }
 
 fn main()  -> Result<()> {
-    let input = Input::new();
+    let mut input = Input::new()?;
     let data = input.read_matrix()?;    
     let r = if input.is_hard() {
         solve_hard(&data)

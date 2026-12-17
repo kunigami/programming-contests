@@ -63,7 +63,7 @@ fn solve(ops: &[Op], max_depth: usize) -> i32 {
 }
 
 fn main()  -> Result<()> {
-    let input = Input::new();
+    let mut input = Input::new()?;
     let ops = input.read_line()?
         .split_whitespace()
         .map(|s| parse(&s[1..s.len()-1]))
