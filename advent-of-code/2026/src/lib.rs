@@ -6,7 +6,7 @@ use std::io::BufRead;
 use std::path::PathBuf;
 use anyhow::{Result, anyhow};
 use std::io::BufReader;
-use std::ops::{Index};
+use std::ops::{Add, Index as IndexTrait};
 use std::fmt;
 
 pub fn sub<T>(x: usize, y: usize) -> T
@@ -50,6 +50,10 @@ impl Input {
         self.is_hard
     }
 
+    pub fn is_done(&mut self) -> Result<bool> {
+        Ok(self.reader.fill_buf()?.is_empty())
+    }
+
     pub fn read_list(&mut self) -> Result<Vec<i32>> {
         let mut v = vec![];
         for line in (&mut self.reader).lines() {
@@ -80,6 +84,43 @@ impl Input {
     }
 }
 
+#[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Index {
+    pub i: i32,
+    pub j: i32,
+}
+
+impl Index {
+
+    pub fn adj4() -> impl Iterator<Item = Index> {
+        vec![(-1, 0), (0, 1), (1, 0), (0, -1)]
+            .into_iter()
+            .map(|(i, j)| Index{i, j})
+    }
+}
+
+impl Add for Index {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        Self {
+            i: self.i + other.i,
+            j: self.j + other.j,
+        }
+    }
+}
+
+impl Add<&Index> for &Index {
+    type Output = Index;
+
+    fn add(self, other: &Index) -> Index {
+        Index {
+            i: self.i + other.i,
+            j: self.j + other.j,
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct Matrix<T> {
     data: Vec<Vec<T>>
@@ -100,8 +141,11 @@ impl<T> Matrix<T> {
         self.data[0].len()
     }    
 
-    pub fn in_range(&self, i: i32, j: i32) -> bool {
-        i >= 0 && j >= 0 && i < self.nrows() as i32 && j < self.ncols() as i32
+    pub fn in_range(&self, idx: &Index) -> bool {
+        idx.i >= 0 && 
+        idx.j >= 0 && 
+        idx.i < self.nrows() as i32 && 
+        idx.j < self.ncols() as i32
     }
 
     pub fn at(&self, idx: (usize, usize)) -> &T {
@@ -113,25 +157,25 @@ impl<T> Matrix<T> {
     }
 
 
-    pub fn get(&self, i: i32, j: i32) -> Option<&T> {
-        if self.in_range(i, j) {
-            return Some(&self.data[i as usize][j as usize]);
+    pub fn get(&self, idx: &Index) -> Option<&T> {
+        if self.in_range(idx) {
+            return Some(&self.data[idx.i as usize][idx.j as usize]);
         }
         None
     }
 
-    pub fn indices<'a>(&'a self) -> impl Iterator<Item = (usize, usize)> + 'a {
+    pub fn indices<'a>(&'a self) -> impl Iterator<Item = Index> + 'a {
         gen move {
             for i in 0..self.nrows() {
                 for j in 0..self.ncols() {
-                    yield (i, j);
+                    yield Index{i: i as i32, j: j as i32};
                 }
             }
         }
     }
 }
 
-impl<T> Index<usize> for Matrix<T> {
+impl<T> IndexTrait<usize> for Matrix<T> {
     type Output = Vec<T>;
 
     fn index(&self, i: usize) -> &Self::Output {
